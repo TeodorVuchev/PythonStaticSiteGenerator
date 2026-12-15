@@ -15,6 +15,8 @@ class TextNode:
         self.url = url
 
     def __eq__(self, value: TextNode) -> bool:
+        if not isinstance(value, TextNode):
+            return NotImplemented
         if self.text != value.text:
             return False
         if self.text_type != value.text_type:
