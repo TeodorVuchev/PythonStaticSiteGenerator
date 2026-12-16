@@ -1,5 +1,5 @@
 import unittest
-from src.mdconversion import split_nodes_delimiter,extract_markdown_images,extract_markdown_links
+from src.mdconversion import split_nodes_image,split_nodes_link,split_nodes_delimiter,extract_markdown_images,extract_markdown_links
 from src.textnode import TextNode, TextType
 
 
@@ -85,5 +85,50 @@ class TestInlineMarkdown(unittest.TestCase):
         text = "![an image](img.png) and [a link](site.com)"
         assert extract_markdown_links(text) == [("a link", "site.com")]
 
+    def test_split_nodes_image_single_image(self):
+        node = TextNode("Look ![cat](cat.png) here", TextType.TEXT)
+        result = split_nodes_image([node])
+        self.assertEqual(result, [
+            TextNode("Look ", TextType.TEXT),
+            TextNode("cat", TextType.IMAGE, "cat.png"),
+            TextNode(" here", TextType.TEXT),
+        ])
+
+    def test_split_nodes_image_no_images(self):
+        node = TextNode("Just plain text", TextType.TEXT)
+        result = split_nodes_image([node])
+        self.assertEqual(result, [node])
+
+    def test_split_nodes_image_non_text_node_passthrough(self):
+        image_node = TextNode("cat", TextType.IMAGE, "cat.png")
+        link_node = TextNode("docs", TextType.LINK, "docs.com")
+        result = split_nodes_image([image_node, link_node])
+        self.assertEqual(result, [image_node, link_node])
+
+    def test_split_nodes_link_single_link(self):
+        node = TextNode("Read [docs](docs.com) now", TextType.TEXT)
+        result = split_nodes_link([node])
+        self.assertEqual(result, [
+            TextNode("Read ", TextType.TEXT),
+            TextNode("docs", TextType.LINK, "docs.com"),
+            TextNode(" now", TextType.TEXT),
+        ])
+
+    def test_split_nodes_link_ignores_images(self):
+        node = TextNode("![cat](cat.png) and [docs](docs.com)", TextType.TEXT)
+        result = split_nodes_link([node])
+        self.assertEqual(result, [
+            TextNode("![cat](cat.png) and ", TextType.TEXT),
+            TextNode("docs", TextType.LINK, "docs.com"),
+        ])
+
+    def test_split_nodes_link_multiple_links(self):
+        node = TextNode("[a](a.com) middle [b](b.com)", TextType.TEXT)
+        result = split_nodes_link([node])
+        self.assertEqual(result, [
+            TextNode("a", TextType.LINK, "a.com"),
+            TextNode(" middle ", TextType.TEXT),
+            TextNode("b", TextType.LINK, "b.com"),
+        ])
 if __name__ == "__main__":
     unittest.main()
