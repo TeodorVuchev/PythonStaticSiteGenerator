@@ -1,5 +1,5 @@
 import unittest
-from src.mdconversion import split_nodes_delimiter
+from src.mdconversion import split_nodes_delimiter,extract_markdown_images,extract_markdown_links
 from src.textnode import TextNode, TextType
 
 
@@ -54,7 +54,36 @@ class TestInlineMarkdown(unittest.TestCase):
             ],
             new_nodes,
         )
-        
+
+    def test_extract_markdown_images_basic(self):
+        text = "![alt text](https://example.com/image.png)"
+        assert extract_markdown_images(text) == [("alt text", "https://example.com/image.png")]
+
+    def test_extract_markdown_images_multiple(self):
+        text = "Here ![cat](cat.jpg) and ![dog](dog.jpg) are images."
+        assert extract_markdown_images(text) == [
+            ("cat", "cat.jpg"),
+            ("dog", "dog.jpg"),
+        ]
+
+    def test_extract_markdown_images_none_present(self):
+        text = "This has [a link](https://example.com) but no images."
+        assert extract_markdown_images(text) == []
+
+    def test_extract_markdown_links_basic(self):
+        text = "[click here](https://example.com)"
+        assert extract_markdown_links(text) == [("click here", "https://example.com")]
+
+    def test_extract_markdown_links_multiple(self):
+        text = "See [docs](docs.com) and [blog](blog.com) for more."
+        assert extract_markdown_links(text) == [
+            ("docs", "docs.com"),
+            ("blog", "blog.com"),
+        ]
+
+    def test_extract_markdown_links_ignores_images(self):
+        text = "![an image](img.png) and [a link](site.com)"
+        assert extract_markdown_links(text) == [("a link", "site.com")]
 
 if __name__ == "__main__":
     unittest.main()
