@@ -1,7 +1,18 @@
 from src.textnode import TextNode, TextType
 import re
 
-# Takes 
+#Converts raw markdown text into appropriate textnodes
+def text_to_textnodes(text: str) -> list[TextNode]:
+    converted_nodes: list[TextNode] = []
+    converted_nodes.append(TextNode(text, TextType.TEXT))
+    converted_nodes = split_nodes_link(converted_nodes)
+    converted_nodes = split_nodes_image(converted_nodes)
+    converted_nodes = split_nodes_delimiter(converted_nodes, "`", TextType.CODE)
+    converted_nodes = split_nodes_delimiter(converted_nodes, "**", TextType.BOLD)
+    converted_nodes = split_nodes_delimiter(converted_nodes, "_", TextType.ITALIC)
+    return converted_nodes
+
+
 def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, 
                           text_type: TextType) -> list[TextNode]:
     split_nodes: list[TextNode] = []
@@ -51,6 +62,7 @@ def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
     return split_nodes
 
 def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+
     split_nodes: list[TextNode] = []
     for node in old_nodes:
         

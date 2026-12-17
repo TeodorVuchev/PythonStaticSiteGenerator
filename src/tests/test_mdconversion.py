@@ -1,9 +1,101 @@
 import unittest
-from src.mdconversion import split_nodes_image,split_nodes_link,split_nodes_delimiter,extract_markdown_images,extract_markdown_links
+from src.mdconversion import text_to_textnodes,split_nodes_image,split_nodes_link,split_nodes_delimiter,extract_markdown_images,extract_markdown_links
 from src.textnode import TextNode, TextType
 
 
-class TestInlineMarkdown(unittest.TestCase):
+class TestMarkdownToTextNodes(unittest.TestCase):
+
+    def test_plain_text_only(self):
+        """Plain text with no markdown returns a single TEXT node."""
+        result = text_to_textnodes("This is just plain text.")
+        expected = [
+            TextNode("This is just plain text.", TextType.TEXT),
+        ]
+        self.assertEqual(result, expected)
+
+    def test_bold_text(self):
+        """Text with a bold segment splits into TEXT, BOLD, TEXT."""
+        result = text_to_textnodes("Hello **world**, how are you?")
+        expected = [
+            TextNode("Hello ", TextType.TEXT),
+            TextNode("world", TextType.BOLD),
+            TextNode(", how are you?", TextType.TEXT),
+        ]
+        self.assertEqual(result, expected)
+
+    def test_italic_text(self):
+        """Text with an italic segment splits into TEXT, ITALIC, TEXT."""
+        result = text_to_textnodes("This is _very_ important.")
+        expected = [
+            TextNode("This is ", TextType.TEXT),
+            TextNode("very", TextType.ITALIC),
+            TextNode(" important.", TextType.TEXT),
+        ]
+        self.assertEqual(result, expected)
+
+    def test_code_text(self):
+        """Text with a code segment splits into TEXT, CODE, TEXT."""
+        result = text_to_textnodes("Run `print('hi')` now.")
+        expected = [
+            TextNode("Run ", TextType.TEXT),
+            TextNode("print('hi')", TextType.CODE),
+            TextNode(" now.", TextType.TEXT),
+        ]
+        self.assertEqual(result, expected)
+
+    def test_link_and_image(self):
+        """Text with a link and an image splits into the correct node types."""
+        result = text_to_textnodes(
+            "Click [here](https://example.com) and see ![alt](https://img.com/pic.png)"
+        )
+        expected = [
+            TextNode("Click ", TextType.TEXT),
+            TextNode("here", TextType.LINK, "https://example.com"),
+            TextNode(" and see ", TextType.TEXT),
+            TextNode("alt", TextType.IMAGE, "https://img.com/pic.png"),
+        ]
+        self.assertEqual(result, expected)
+
+    def test_mixed_bold_italic_code(self):
+        """A messy string mixing bold, italic, and code in one line."""
+        result = text_to_textnodes(
+            "Start _italic_ then **bold** and `code` plus **more bold** at the end."
+        )
+        expected = [
+            TextNode("Start ", TextType.TEXT),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" then ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("code", TextType.CODE),
+            TextNode(" plus ", TextType.TEXT),
+            TextNode("more bold", TextType.BOLD),
+            TextNode(" at the end.", TextType.TEXT),
+        ]
+        self.assertEqual(result, expected)
+
+    def test_mixed_all_inline_types(self):
+        """A messy string combining link, image, bold, italic, and code."""
+        result = text_to_textnodes(
+            "See [docs](https://docs.com) for _details_, then ![logo](https://img.com/logo.png) "
+            "and **bold** with `x = 1` at the end."
+        )
+        expected = [
+            TextNode("See ", TextType.TEXT),
+            TextNode("docs", TextType.LINK, "https://docs.com"),
+            TextNode(" for ", TextType.TEXT),
+            TextNode("details", TextType.ITALIC),
+            TextNode(", then ", TextType.TEXT),
+            TextNode("logo", TextType.IMAGE, "https://img.com/logo.png"),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("bold", TextType.BOLD),
+            TextNode(" with ", TextType.TEXT),
+            TextNode("x = 1", TextType.CODE),
+            TextNode(" at the end.", TextType.TEXT),
+        ]
+        self.assertEqual(result, expected)
+
+class TestInlineMarkdownConversionFunctions(unittest.TestCase):
     def test_delim_code(self):
         node = TextNode("This is text with a `code block` word", TextType.TEXT)
         new_nodes = split_nodes_delimiter([node], "`", TextType.CODE)
