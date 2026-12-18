@@ -43,7 +43,6 @@ def paragraph_to_htmlnode(block: str) -> HTMLNode:
 
 def codeblock_to_htmlnode(block: str) -> HTMLNode:
     all_lines = block.split("\n")
-    all_lines = [line.strip() for line in all_lines]
     plain_text = "\n".join(all_lines[1:-1])
     plain_text += "\n"
     text_code = LeafNode("code", plain_text)

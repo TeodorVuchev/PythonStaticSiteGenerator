@@ -24,8 +24,8 @@ This is another paragraph with _italic_ text and `code` here
     def test_codeblock(self):
         md = """
     ```
-    This is text that _should_ remain
-    the **same** even with inline stuff
+This is text that _should_ remain
+the **same** even with inline stuff
     ```
     """
 
