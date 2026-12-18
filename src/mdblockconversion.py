@@ -12,7 +12,7 @@ class BlockType(Enum):
 def block_to_block_type(block: str) -> BlockType:
     if re.match(r"(?<!.)#{1,6} .*", block):
         return BlockType.HEADING
-    if re.match(r"(?<!.)```[\s\S]*```(?!.)", block):
+    if len(block.split("\n")) >= 2 and re.match(r"(?<!.)```[\s\S]*```(?!.)", block):
         return BlockType.CODE
     is_quote = True
     is_ordered = True
@@ -23,7 +23,6 @@ def block_to_block_type(block: str) -> BlockType:
             is_quote = False
         if not re.match(r"(?<!.)- .*", line):
             is_unordered = False
-        #(?<!.)1\. .*
         ordered_pattern = r"(?<!.)" + str(ordered_number) + r"\. .*"
         if not re.match(ordered_pattern, line):
             is_ordered = False
